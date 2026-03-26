@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body, #root {
+    height: 100%;
+    height: 100dvh; /* Dynamic viewport height — iOS Safari fix */
+    overflow: hidden;
+    background-color: #1a1a2e;
+    color: #f1f5f9;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* iOS notch / home indicator safe areas */
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-accent text-white font-semibold py-3 px-6 rounded-2xl
+           active:scale-95 transition-transform duration-100
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-icon {
+    @apply w-12 h-12 rounded-full flex items-center justify-center
+           bg-surface-raised active:scale-95 transition-transform duration-100;
+  }
+
+  .input-field {
+    @apply w-full bg-surface-raised text-white placeholder-gray-400
+           rounded-2xl px-4 py-3 outline-none border border-transparent
+           focus:border-accent transition-colors;
+  }
+
+  .message-bubble-own {
+    @apply bg-accent text-white rounded-2xl rounded-br-sm px-4 py-2 max-w-[75%];
+  }
+
+  .message-bubble-other {
+    @apply bg-surface-raised text-white rounded-2xl rounded-bl-sm px-4 py-2 max-w-[75%];
+  }
+
+  /* Scrollbar dla wiadomości */
+  .messages-scroll {
+    @apply overflow-y-auto;
+    scrollbar-width: none;
+  }
+  .messages-scroll::-webkit-scrollbar {
+    display: none;
+  }
+}
