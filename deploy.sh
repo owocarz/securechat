@@ -1,10 +1,40 @@
 #!/usr/bin/env bash
 # deploy.sh — Automatyczny setup SecureChat na serwerze Linux
 # Użycie: bash deploy.sh [twoja-domena-lub-IP]
+#   lub:  curl -fsSL https://raw.githubusercontent.com/owocarz/n8n-claude/claude/secure-mobile-web-app-O36it/deploy.sh | bash -s twoja-domena
 set -euo pipefail
 
 DOMAIN="${1:-localhost}"
-echo "=== SecureChat Deploy === domena: $DOMAIN"
+echo ""
+echo "╔══════════════════════════════════════════════╗"
+echo "║        SecureChat — Automatyczny Deploy       ║"
+echo "╚══════════════════════════════════════════════╝"
+echo "  Domena: $DOMAIN"
+echo ""
+
+# ── 0. Instaluj Docker jeśli brak ────────────────────────────
+if ! command -v docker &>/dev/null; then
+  echo "[0/4] Docker nie znaleziony — instaluję..."
+  curl -fsSL https://get.docker.com | sh
+  systemctl enable docker
+  systemctl start docker
+  echo "  → Docker zainstalowany"
+else
+  echo "[0/4] Docker OK ($(docker --version | cut -d' ' -f3 | tr -d ','))"
+fi
+
+# Instaluj git jeśli brak
+if ! command -v git &>/dev/null; then
+  apt-get update -qq && apt-get install -y -qq git
+fi
+
+# Klonuj repo jeśli uruchomiony przez curl (nie z katalogu projektu)
+if [ ! -f "docker-compose.yml" ]; then
+  echo "  → Klonuję repozytorium..."
+  git clone -b claude/secure-mobile-web-app-O36it \
+    https://github.com/owocarz/n8n-claude.git /opt/securechat
+  cd /opt/securechat
+fi
 
 # ── 1. Generuj klucze JWT ────────────────────────────────────
 echo "[1/4] Generowanie kluczy JWT (RSA 2048)..."
