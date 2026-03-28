@@ -71,7 +71,7 @@ services:
 
   # ─── Nginx (reverse proxy + TLS) ────────────────────────────
   nginx:
-    image: nginx:1.25-alpine
+    image: nginx:1.24-alpine
     restart: unless-stopped
     ports:
       - '8080:80'
