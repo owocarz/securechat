@@ -122,8 +122,11 @@ export async function aesGcmEncrypt(
   const key = await importAesKey(keyBytes);
   const iv = crypto.getRandomValues(new Uint8Array(12)); // 96-bit IV
 
+  const encParams: AesGcmParams = { name: 'AES-GCM', iv };
+  if (associatedData !== undefined) encParams.additionalData = associatedData;
+
   const ciphertext = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv, additionalData: associatedData } as AesGcmParams,
+    encParams,
     key,
     plaintext.buffer as ArrayBuffer
   );
@@ -142,8 +145,11 @@ export async function aesGcmDecrypt(
   const iv = ivAndCiphertext.slice(0, 12);
   const ciphertext = ivAndCiphertext.slice(12);
 
+  const decParams: AesGcmParams = { name: 'AES-GCM', iv };
+  if (associatedData !== undefined) decParams.additionalData = associatedData;
+
   const plaintext = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv, additionalData: associatedData } as AesGcmParams,
+    decParams,
     key,
     ciphertext.buffer as ArrayBuffer
   );
