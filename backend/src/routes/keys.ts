@@ -26,6 +26,7 @@ import { requireAuth } from '../lib/auth.js';
 const UploadBundleSchema = z.object({
   // Klucz tożsamości urządzenia (Curve25519 public key, base64url)
   identityKeyPub: z.string().min(40).max(60),
+  signingKeyPub: z.string().min(40).max(60),
   registrationId: z.number().int().min(1).max(16380),
   deviceName: z.string().max(100).optional(),
   signedPreKey: z.object({
@@ -67,12 +68,13 @@ export const keysRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: 'Invalid key bundle', details: parsed.error.flatten() });
     }
 
-    const { identityKeyPub, registrationId, deviceName, signedPreKey, oneTimePreKeys: opks } = parsed.data;
+    const { identityKeyPub, signingKeyPub, registrationId, deviceName, signedPreKey, oneTimePreKeys: opks } = parsed.data;
     const userId = (request.user as { id: string }).id;
 
     // Weryfikuj podpis SPK (serwer weryfikuje integralność)
+    // SPK jest podpisany kluczem Ed25519 (signingKeyPair), nie X25519 (identityKeyPair)
     const isValidSig = await verifySpkSignature(
-      identityKeyPub,
+      signingKeyPub,
       signedPreKey.publicKey,
       signedPreKey.signature
     );
@@ -85,10 +87,10 @@ export const keysRoutes: FastifyPluginAsync = async (fastify) => {
       // Upsert device
       const [device] = await tx
         .insert(devices)
-        .values({ userId, identityKeyPub, registrationId, deviceName: deviceName ?? null })
+        .values({ userId, identityKeyPub, signingKeyPub, registrationId, deviceName: deviceName ?? null })
         .onConflictDoUpdate({
           target: devices.identityKeyPub,
-          set: { lastActive: new Date(), deviceName: deviceName ?? null },
+          set: { lastActive: new Date(), signingKeyPub, deviceName: deviceName ?? null },
         })
         .returning();
 
@@ -177,6 +179,7 @@ export const keysRoutes: FastifyPluginAsync = async (fastify) => {
             deviceId: device.id,
             registrationId: device.registrationId,
             identityKeyPub: device.identityKeyPub,
+            signingKeyPub: device.signingKeyPub,
             signedPreKey: {
               keyId: spk.keyId,
               publicKey: spk.publicKey,

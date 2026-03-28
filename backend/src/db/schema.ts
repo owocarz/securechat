@@ -61,8 +61,10 @@ export const devices = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    // Klucz tożsamości urządzenia (Curve25519 pub key, base64)
+    // Klucz tożsamości urządzenia (Curve25519 X25519 pub key, base64)
     identityKeyPub: text('identity_key_pub').notNull(),
+    // Klucz podpisywania SPK (Ed25519 pub key, base64)
+    signingKeyPub: text('signing_key_pub').notNull(),
     // Registration ID — losowy int 1-16380 (zgodnie ze spec Signal)
     registrationId: integer('registration_id').notNull(),
     // Nazwa urządzenia (opcjonalnie, szyfrowana po stronie klienta)

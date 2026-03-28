@@ -13,16 +13,17 @@ import { ed25519 } from '@noble/curves/ed25519';
  * Serwer weryfikuje, że SPK pochodzi od właściciela IK.
  */
 export async function verifySpkSignature(
-  identityKeyPubBase64: string,
+  signingKeyPubBase64: string,
   spkPublicKeyBase64: string,
   signatureBase64: string
 ): Promise<boolean> {
   try {
-    const identityKey = base64ToBytes(identityKeyPubBase64);
+    const signingKey = base64ToBytes(signingKeyPubBase64);
     const spkPublicKey = base64ToBytes(spkPublicKeyBase64);
     const signature = base64ToBytes(signatureBase64);
 
-    return ed25519.verify(signature, spkPublicKey, identityKey);
+    // SPK is signed with Ed25519 signingKeyPair, NOT with X25519 identityKeyPair
+    return ed25519.verify(signature, spkPublicKey, signingKey);
   } catch {
     return false;
   }

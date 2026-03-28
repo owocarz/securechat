@@ -59,7 +59,8 @@ export interface RemoteKeyBundle {
   userId: string;
   deviceId: string;
   registrationId: number;
-  identityKeyPub: Uint8Array;       // IK_B publiczny
+  identityKeyPub: Uint8Array;       // IK_B publiczny (X25519)
+  signingKeyPub: Uint8Array;        // Signing key Ed25519 do weryfikacji SPK
   signedPreKey: {
     keyId: number;
     publicKey: Uint8Array;           // SPK_B publiczny
@@ -141,6 +142,7 @@ export function generateOneTimePreKeys(
 export function serializeKeyBundleForUpload(bundle: LocalKeyBundle) {
   return {
     identityKeyPub: bytesToBase64(bundle.identity.identityKeyPair.publicKey),
+    signingKeyPub: bytesToBase64(bundle.identity.signingKeyPair.publicKey),
     registrationId: Math.floor(Math.random() * 16380) + 1,
     signedPreKey: {
       keyId: bundle.signedPreKey.keyId,
@@ -160,6 +162,7 @@ export function deserializeRemoteBundle(raw: {
   deviceId: string;
   registrationId: number;
   identityKeyPub: string;
+  signingKeyPub: string;
   signedPreKey: { keyId: number; publicKey: string; signature: string };
   oneTimePreKey?: { keyId: number; publicKey: string };
 }): RemoteKeyBundle {
@@ -168,6 +171,7 @@ export function deserializeRemoteBundle(raw: {
     deviceId: raw.deviceId,
     registrationId: raw.registrationId,
     identityKeyPub: base64ToBytes(raw.identityKeyPub),
+    signingKeyPub: base64ToBytes(raw.signingKeyPub),
     signedPreKey: {
       keyId: raw.signedPreKey.keyId,
       publicKey: base64ToBytes(raw.signedPreKey.publicKey),
@@ -199,8 +203,9 @@ export function x3dhSenderInit(
   remoteBundle: RemoteKeyBundle
 ): X3DHInitResult {
   // Weryfikuj podpis SPK Boba (autentykacja)
+  // SPK jest podpisany kluczem Ed25519 (signingKeyPub), nie X25519 (identityKeyPub)
   const isValidSpk = verify(
-    remoteBundle.identityKeyPub,
+    remoteBundle.signingKeyPub,
     remoteBundle.signedPreKey.publicKey,
     remoteBundle.signedPreKey.signature
   );
