@@ -115,6 +115,12 @@ export default function AuthPage() {
         body: JSON.stringify({ phone, pinHash, deviceFingerprint: navigator.userAgent }),
       });
 
+      if (!loginRes.ok) {
+        const loginErr = await loginRes.json() as { error: string };
+        setError('Login po rejestracji: ' + (loginErr.error ?? loginRes.status));
+        return;
+      }
+
       const loginData = await loginRes.json() as { token: string; userId: string; username: string };
 
       // Inicjalizuj KeyStore i generuj klucze
@@ -126,7 +132,7 @@ export default function AuthPage() {
 
       // Wyślij klucze publiczne do serwera
       const keyBundle = serializeKeyBundleForUpload(localBundle);
-      await fetch('/api/keys/bundle', {
+      const keysRes = await fetch('/api/keys/bundle', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -134,12 +140,17 @@ export default function AuthPage() {
         },
         body: JSON.stringify(keyBundle),
       });
+      if (!keysRes.ok) {
+        const keysErr = await keysRes.json() as { error: string };
+        setError('Upload kluczy: ' + (keysErr.error ?? keysRes.status));
+        return;
+      }
 
       void userId;
       setAuth(loginData.token, loginData.userId, loginData.username);
       navigate('/');
-    } catch {
-      setError('Błąd podczas rejestracji');
+    } catch (err) {
+      setError('Błąd: ' + String(err));
     } finally {
       setLoading(false);
     }
