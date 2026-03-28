@@ -7,7 +7,7 @@ const pool = new pg.Pool({
   max: 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
-  ssl: process.env['NODE_ENV'] === 'production' ? { rejectUnauthorized: true } : false,
+  ssl: process.env['POSTGRES_SSL'] === 'true' ? { rejectUnauthorized: true } : false,
 });
 
 export const db = drizzle(pool, { schema });
