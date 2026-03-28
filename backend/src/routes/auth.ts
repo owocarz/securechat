@@ -15,9 +15,9 @@ import type { FastifyPluginAsync } from 'fastify';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import argon2 from 'argon2';
-import { createHash, randomBytes } from 'crypto';
+import { createHash } from 'crypto';
 import { db } from '../db/index.js';
-import { users, devices, authTokens } from '../db/schema.js';
+import { users } from '../db/schema.js';
 import { requireAuth } from '../lib/auth.js';
 
 const RegisterSchema = z.object({
@@ -76,12 +76,9 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(409).send({ error: 'Username already taken' });
     }
 
-    // Hash Argon2id (przechowywany w DB)
-    const storedHash = await argon2.hash(pinHash, ARGON2_OPTIONS);
-
     const [user] = await db
       .insert(users)
-      .values({ phoneHash: storedHash, username })
+      .values({ phoneHash: phoneLookupHash, username })
       .returning();
 
     if (!user) {
@@ -126,20 +123,8 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
       { expiresIn: '7d' }
     );
 
-    // Generuj refresh token
-    const refreshTokenBytes = randomBytes(32);
-    const refreshToken = refreshTokenBytes.toString('base64url');
-    const refreshTokenHash = createHash('sha256').update(refreshToken).digest('hex');
-
-    await db.insert(authTokens).values({
-      deviceId: 'pending' as never, // Zostanie zaktualizowane po rejestracji urządzenia
-      tokenHash: refreshTokenHash,
-      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 dni
-    });
-
     return reply.send({
       token,
-      refreshToken,
       userId: user.id,
       username: user.username,
     });
