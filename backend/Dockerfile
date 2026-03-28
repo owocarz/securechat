@@ -5,7 +5,8 @@ COPY package*.json ./
 RUN npm install
 
 COPY . .
-RUN npm run build
+RUN npm run build && \
+    cp -r src/db/migrations dist/db/migrations
 
 # ─── Production image ──────────────────────────────────────
 FROM node:22-alpine AS runner

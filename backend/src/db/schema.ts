@@ -23,11 +23,11 @@ import {
   uniqueIndex,
   customType,
 } from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
 
 const bytea = customType<{ data: Buffer }>({
   dataType() { return 'bytea'; },
 });
-import { relations } from 'drizzle-orm';
 
 // ─────────────────────────────────────────────────────────────
 // USERS

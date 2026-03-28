@@ -4,7 +4,6 @@ import { useAuthStore } from './store/authStore.js';
 import { keyStore } from './crypto/keyStore.js';
 import { wsService } from './services/websocket.js';
 import { webRTCService } from './services/webrtc.js';
-import { wsService as ws } from './services/websocket.js';
 import { useCallStore } from './store/callStore.js';
 
 import AuthPage from './components/Auth/AuthPage.js';
@@ -31,7 +30,7 @@ export default function App() {
       wsService.connect();
 
       // Subskrybuj sygnały WebRTC
-      const unsubSignal = ws.on('signal', (data) => {
+      const unsubSignal = wsService.on('signal', (data) => {
         void webRTCService.handleSignal(data as Parameters<typeof webRTCService.handleSignal>[0]);
       });
 

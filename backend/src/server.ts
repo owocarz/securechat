@@ -3,11 +3,13 @@ import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
 import websocketPlugin from '@fastify/websocket';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { authRoutes } from './routes/auth.js';
 import { keysRoutes } from './routes/keys.js';
 import { messagesRoutes } from './routes/messages.js';
 import { signalingRoutes } from './routes/signaling.js';
 import { wsHandler } from './websocket/handler.js';
+import { db } from './db/index.js';
 
 const app = Fastify({
   logger: {
@@ -65,6 +67,8 @@ const port = Number(process.env['PORT'] ?? 3000);
 const host = process.env['HOST'] ?? '0.0.0.0';
 
 try {
+  // Run DB migrations before starting
+  await migrate(db, { migrationsFolder: './dist/db/migrations' });
   await app.listen({ port, host });
   console.log(`SecureChat backend running on ${host}:${port}`);
 } catch (err) {
