@@ -70,7 +70,7 @@ export const wsHandler: FastifyPluginAsync = async (fastify) => {
       fastify.log.info({ userId }, 'WebSocket connected');
 
       // Obsługa wiadomości od klienta
-      socket.on('message', async (raw) => {
+      socket.on('message', async (raw: Buffer | string) => {
         try {
           const msg = JSON.parse(raw.toString()) as {
             type: string;

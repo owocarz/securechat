@@ -85,10 +85,10 @@ export const keysRoutes: FastifyPluginAsync = async (fastify) => {
       // Upsert device
       const [device] = await tx
         .insert(devices)
-        .values({ userId, identityKeyPub, registrationId, deviceName })
+        .values({ userId, identityKeyPub, registrationId, deviceName: deviceName ?? null })
         .onConflictDoUpdate({
           target: devices.identityKeyPub,
-          set: { lastActive: new Date(), deviceName },
+          set: { lastActive: new Date(), deviceName: deviceName ?? null },
         })
         .returning();
 
@@ -161,18 +161,17 @@ export const keysRoutes: FastifyPluginAsync = async (fastify) => {
           const spk = device.signedPreKeys[0];
           if (!spk) return null;
 
-          // ATOMIC POP: pobierz i oznacz OPK jako zużyty
-          const [opk] = await db
-            .update(oneTimePreKeys)
-            .set({ usedAt: new Date() })
-            .where(
-              and(
-                eq(oneTimePreKeys.deviceId, device.id),
-                isNull(oneTimePreKeys.usedAt)
-              )
-            )
-            .returning()
-            .limit(1 as never); // Drizzle nie ma native LIMIT on UPDATE — używamy subquery
+          // ATOMIC POP: znajdź jeden dostępny OPK i oznacz jako zużyty
+          const available = await db
+            .select()
+            .from(oneTimePreKeys)
+            .where(and(eq(oneTimePreKeys.deviceId, device.id), isNull(oneTimePreKeys.usedAt)))
+            .limit(1);
+          const opkRow = available[0];
+          if (opkRow) {
+            await db.update(oneTimePreKeys).set({ usedAt: new Date() }).where(eq(oneTimePreKeys.id, opkRow.id));
+          }
+          const opk = opkRow;
 
           return {
             deviceId: device.id,

@@ -38,12 +38,12 @@ const LoginSchema = z.object({
 });
 
 // Argon2id parametry zgodne z OWASP 2023
-const ARGON2_OPTIONS: argon2.Options = {
+const ARGON2_OPTIONS = {
   type: argon2.argon2id,
   memoryCost: 65536,   // 64 MB
   timeCost: 3,
   parallelism: 4,
-};
+} as const;
 
 export const authRoutes: FastifyPluginAsync = async (fastify) => {
   // ── POST /register ─────────────────────────────────────────

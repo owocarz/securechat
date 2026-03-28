@@ -62,7 +62,7 @@ export const messagesRoutes: FastifyPluginAsync = async (fastify) => {
         recipientDeviceId,
         messageType,
         ciphertext: Buffer.from(ciphertext, 'base64'),
-        senderEphemeralKeyPub,
+        senderEphemeralKeyPub: senderEphemeralKeyPub ?? null,
         messageIndex,
       })
       .returning({ id: messages.id });

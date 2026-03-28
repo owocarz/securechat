@@ -19,10 +19,14 @@ import {
   integer,
   boolean,
   timestamp,
-  bytea,
   index,
   uniqueIndex,
+  customType,
 } from 'drizzle-orm/pg-core';
+
+const bytea = customType<{ data: Buffer }>({
+  dataType() { return 'bytea'; },
+});
 import { relations } from 'drizzle-orm';
 
 // ─────────────────────────────────────────────────────────────
