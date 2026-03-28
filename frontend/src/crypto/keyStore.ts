@@ -93,13 +93,13 @@ async function deriveMasterKey(pin: string, saltBase64: string): Promise<CryptoK
   const salt = base64ToBytes(saltBase64);
   const pinBytes = new TextEncoder().encode(pin);
 
-  const baseKey = await crypto.subtle.importKey('raw', pinBytes, 'PBKDF2', false, ['deriveKey']);
+  const baseKey = await crypto.subtle.importKey('raw', pinBytes.buffer as ArrayBuffer, 'PBKDF2', false, ['deriveKey']);
 
   return crypto.subtle.deriveKey(
     {
       name: 'PBKDF2',
-      salt,
-      iterations: 600000,    // OWASP 2023: min 600k dla SHA-256
+      salt: salt.buffer as ArrayBuffer,
+      iterations: 600000,
       hash: 'SHA-256',
     },
     baseKey,

@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useChatStore } from '../../store/chatStore.js';
 import { useAuthStore } from '../../store/authStore.js';
-import { useCallStore } from '../../store/callStore.js';
 import { encryptAndSend } from '../../services/e2ee.js';
 import { webRTCService } from '../../services/webrtc.js';
 import { wsService } from '../../services/websocket.js';

@@ -22,7 +22,7 @@ const STUN_SERVERS = [
 ];
 
 // TURN server — konfigurowany przez env vars
-const TURN_SERVER = import.meta.env['VITE_TURN_URL']
+const TURN_SERVER: RTCIceServer[] = import.meta.env['VITE_TURN_URL']
   ? [
       {
         urls: import.meta.env['VITE_TURN_URL'] as string,

@@ -206,12 +206,12 @@ export async function ratchetDecrypt(
   const { messageKey, nextChainKey } = deriveMessageKey(newState.CKr);
 
   const headerBytes = encodeHeader(message.header);
-  const fullAD = new Uint8Array(headerBytes.length + associatedData.length);
-  fullAD.set(headerBytes, 0);
-  fullAD.set(associatedData, headerBytes.length);
+  const fullAD2 = new Uint8Array(headerBytes.length + associatedData.length);
+  fullAD2.set(headerBytes, 0);
+  fullAD2.set(associatedData, headerBytes.length);
 
   const ciphertextBytes = base64ToBytes(message.ciphertext);
-  const plaintext = await aesGcmDecrypt(messageKey, ciphertextBytes, fullAD);
+  const plaintext = await aesGcmDecrypt(messageKey, ciphertextBytes, fullAD2);
 
   messageKey.fill(0);
 

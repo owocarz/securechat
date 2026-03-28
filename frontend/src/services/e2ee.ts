@@ -74,7 +74,10 @@ export async function encryptAndSend(
     const remoteBundle = deserializeRemoteBundle({
       userId: recipientUserId,
       deviceId: recipientDeviceId,
-      ...deviceBundle,
+      registrationId: deviceBundle.registrationId,
+      identityKeyPub: deviceBundle.identityKeyPub,
+      signedPreKey: deviceBundle.signedPreKey,
+      oneTimePreKey: deviceBundle.oneTimePreKey,
     });
 
     // X3DH inicjalizacja

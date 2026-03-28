@@ -11,7 +11,6 @@
 
 import { useAuthStore } from '../store/authStore.js';
 import { useChatStore } from '../store/chatStore.js';
-import { useCallStore } from '../store/callStore.js';
 import { decryptIncomingMessage } from './e2ee.js';
 
 type WSEventHandler = (data: unknown) => void;
