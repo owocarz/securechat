@@ -104,7 +104,7 @@ async function deriveMasterKey(pin: string, saltBase64: string): Promise<CryptoK
     },
     baseKey,
     { name: 'AES-GCM', length: 256 },
-    false,  // Nie eksportowalny
+    true,   // Eksportowalny (potrzebny do przechowania w pamięci jako bytes)
     ['encrypt', 'decrypt']
   );
 }
