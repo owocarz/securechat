@@ -12,21 +12,24 @@ export interface Message {
 }
 
 export interface Conversation {
-  id: string;
+  id: string;              // sorted join of two userIds: "userA:userB"
   participants: string[];
+  recipientUserId: string;
+  recipientDeviceId: string;
+  username: string;
   lastMessage: string | null;
   lastMessageAt: number | null;
   unreadCount: number;
   isOnline: boolean;
-  username: string;
 }
 
 interface ChatState {
   conversations: Conversation[];
-  messages: Record<string, Message[]>;    // conversationId → messages
+  messages: Record<string, Message[]>;
   activeConversationId: string | null;
-  typingUsers: Record<string, boolean>;   // conversationId → isTyping
+  typingUsers: Record<string, boolean>;
 
+  upsertConversation: (conv: Conversation) => void;
   setConversations: (convs: Conversation[]) => void;
   addMessage: (conversationId: string, message: Message) => void;
   setMessages: (conversationId: string, messages: Message[]) => void;
@@ -41,6 +44,16 @@ export const useChatStore = create<ChatState>((set) => ({
   messages: {},
   activeConversationId: null,
   typingUsers: {},
+
+  upsertConversation: (conv) =>
+    set((state) => {
+      const exists = state.conversations.some((c) => c.id === conv.id);
+      return {
+        conversations: exists
+          ? state.conversations.map((c) => (c.id === conv.id ? { ...c, ...conv } : c))
+          : [conv, ...state.conversations],
+      };
+    }),
 
   setConversations: (conversations) => set({ conversations }),
 

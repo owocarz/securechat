@@ -156,6 +156,10 @@ export const messages = pgTable(
     ciphertext: bytea('ciphertext').notNull(),
     // Dla wiadomości X3DH (PreKeyMessage) — klucz efemeryczny nadawcy
     senderEphemeralKeyPub: text('sender_ephemeral_key_pub'),
+    // Klucz tożsamości nadawcy (potrzebny odbiorcy do X3DH init)
+    senderIdentityKeyPub: text('sender_identity_key_pub'),
+    // Nagłówek Double Ratchet (JSON: {dh, pn, n}) — potrzebny do odszyfrowania
+    ratchetHeader: text('ratchet_header'),
     // Licznik ratchet (do kolejkowania out-of-order)
     messageIndex: integer('message_index').notNull().default(0),
     delivered: boolean('delivered').notNull().default(false),

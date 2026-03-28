@@ -55,7 +55,7 @@ export const wsHandler: FastifyPluginAsync = async (fastify) => {
 
       // Subskrybuj Redis pub/sub dla tego użytkownika
       const subscriber = getRedis().duplicate();
-      await subscriber.subscribe(`msg:${userId}`, `signal:${userId}`);
+      await subscriber.subscribe(`msg:${userId}`, `signal:${userId}`, `typing:${userId}`);
 
       subscriber.on('message', (channel, data) => {
         if (socket.readyState === socket.OPEN) {
@@ -84,12 +84,18 @@ export const wsHandler: FastifyPluginAsync = async (fastify) => {
           }
 
           // Typing indicator (metadane — nie treść)
+          // conversationId = sorted join of two userIds: "userA:userB"
           if (msg.type === 'typing' && userId) {
             const { conversationId } = msg.payload as { conversationId: string };
-            await pub.publish(
-              `typing:${conversationId}`,
-              JSON.stringify({ userId, ts: Date.now() })
-            );
+            // Extract the other user's ID from conversationId
+            const parts = conversationId.split(':');
+            const otherUserId = parts.find((p) => p !== userId);
+            if (otherUserId) {
+              await pub.publish(
+                `typing:${otherUserId}`,
+                JSON.stringify({ conversationId, userId, ts: Date.now() })
+              );
+            }
           }
         } catch {
           // Ignoruj nieprawidłowe wiadomości

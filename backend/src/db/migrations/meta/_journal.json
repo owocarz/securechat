@@ -15,6 +15,13 @@
       "when": 1711728000000,
       "tag": "0001_add_signing_key",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1711814400000,
+      "tag": "0002_message_e2ee_fields",
+      "breakpoints": true
     }
   ]
 }

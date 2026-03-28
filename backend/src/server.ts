@@ -8,6 +8,7 @@ import { authRoutes } from './routes/auth.js';
 import { keysRoutes } from './routes/keys.js';
 import { messagesRoutes } from './routes/messages.js';
 import { signalingRoutes } from './routes/signaling.js';
+import { usersRoutes } from './routes/users.js';
 import { wsHandler } from './websocket/handler.js';
 import { db } from './db/index.js';
 
@@ -55,6 +56,7 @@ await app.register(authRoutes, { prefix: '/api/auth' });
 await app.register(keysRoutes, { prefix: '/api/keys' });
 await app.register(messagesRoutes, { prefix: '/api/messages' });
 await app.register(signalingRoutes, { prefix: '/api/signal' });
+await app.register(usersRoutes, { prefix: '/api/users' });
 
 // WebSocket endpoint
 await app.register(wsHandler, { prefix: '/ws' });

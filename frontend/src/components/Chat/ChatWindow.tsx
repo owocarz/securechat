@@ -65,10 +65,11 @@ export default function ChatWindow() {
 
     try {
       // Wyślij zaszyfrowaną wiadomość (E2EE)
-      const [recipientUserId] = conversation.participants.filter((p) => p !== userId);
-      if (!recipientUserId) throw new Error('No recipient');
-
-      await encryptAndSend(recipientUserId, recipientUserId, text);
+      await encryptAndSend(
+        conversation.recipientUserId,
+        conversation.recipientDeviceId,
+        text
+      );
     } catch (err) {
       console.error('Failed to send message:', err);
       // TODO: oznacz wiadomość jako błąd

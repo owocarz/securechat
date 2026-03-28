@@ -13,6 +13,8 @@ import { useAuthStore } from '../store/authStore.js';
 import { useChatStore } from '../store/chatStore.js';
 import { decryptIncomingMessage } from './e2ee.js';
 
+const API = '/api';
+
 type WSEventHandler = (data: unknown) => void;
 
 class WebSocketService {
@@ -37,6 +39,8 @@ class WebSocketService {
       this.reconnectDelay = 1000;
       this.startPing();
       this.emit('connected', {});
+      // Fetch messages that arrived while offline
+      void this.fetchPendingMessages();
     };
 
     this.ws.onmessage = (event) => {
@@ -101,6 +105,34 @@ class WebSocketService {
       const decrypted = await decryptIncomingMessage(data);
       if (!decrypted) return;
 
+      const { token, userId } = useAuthStore.getState();
+
+      // Ensure conversation exists in store (may be unknown sender)
+      const store = useChatStore.getState();
+      const convExists = store.conversations.some((c) => c.id === decrypted.conversationId);
+      if (!convExists && token && userId) {
+        // Fetch sender info to create conversation entry
+        fetch(`${API}/users/${decrypted.senderId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((r) => r.ok ? r.json() : null)
+          .then((info: { id: string; username: string; deviceId: string } | null) => {
+            if (!info) return;
+            useChatStore.getState().upsertConversation({
+              id: decrypted.conversationId,
+              participants: [userId, info.id],
+              recipientUserId: info.id,
+              recipientDeviceId: info.deviceId,
+              username: info.username,
+              lastMessage: null,
+              lastMessageAt: null,
+              unreadCount: 0,
+              isOnline: false,
+            });
+          })
+          .catch(() => null);
+      }
+
       useChatStore.getState().addMessage(decrypted.conversationId, {
         id: decrypted.id,
         conversationId: decrypted.conversationId,
@@ -113,6 +145,31 @@ class WebSocketService {
       });
     } catch (err) {
       console.error('[WS] Failed to decrypt incoming message', err);
+    }
+  }
+
+  private async fetchPendingMessages(): Promise<void> {
+    const { token } = useAuthStore.getState();
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/messages/pending`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json() as { messages: IncomingEncryptedMessage[] };
+      for (const msg of data.messages) {
+        await this.handleIncomingMessage(msg);
+      }
+      if (data.messages.length > 0) {
+        // ACK all pending
+        await fetch(`${API}/messages/ack`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ messageIds: data.messages.map((m) => m.messageId) }),
+        });
+      }
+    } catch (err) {
+      console.error('[WS] Failed to fetch pending messages', err);
     }
   }
 
@@ -183,7 +240,9 @@ interface IncomingEncryptedMessage {
   senderId: string;
   messageType: number;
   ciphertext: string;
-  senderEphemeralKeyPub?: string;
+  senderEphemeralKeyPub?: string | null;
+  senderIdentityKeyPub?: string | null;
+  ratchetHeader: { dh: string; pn: number; n: number };
   messageIndex: number;
   timestamp: number;
 }
